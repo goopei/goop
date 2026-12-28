@@ -1,5 +1,6 @@
-# Compiled binary
-/backend/trading
+# Compiled binaries
+/api-server/trading
+/sandboxd/bin/
 
 # Test and coverage output
 *.test
@@ -23,3 +24,15 @@ dist/
 .vite/
 *.tsbuildinfo
 .DS_Store
+
+# Make stamp files
+.make/
+
+# Local secrets
+/secrets/files/
+
+# Production secrets as deploy/deploy.sh decrypts them on the server
+/deploy/secrets/
+
+# Who may sign in, and other values of ours (cloudflare/terraform.tfvars.example)
+*.tfvars

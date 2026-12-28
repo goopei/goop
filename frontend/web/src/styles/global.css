@@ -1,21 +1,3 @@
-@font-face {
-  font-family: "Camera Plain";
-  src: url("../assets/fonts/Camera/ABC Camera Plain/ABCCameraPlainTrial-Bold.otf")
-    format("opentype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Camera Plain";
-  src: url("../assets/fonts/Camera/ABC Camera Plain/ABCCameraPlainTrial-Regular.otf")
-    format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 html,
 body,
 #root {
@@ -26,7 +8,7 @@ body,
 
 body {
   margin: 0;
-  font-family: "Camera Plain", sans-serif;
+  font-family: var(--font-body);
   background: var(--page-base);
   color: var(--text);
 }
@@ -36,4 +18,13 @@ button,
 textarea,
 select {
   font: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

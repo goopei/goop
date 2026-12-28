@@ -27,7 +27,7 @@ function Study() {
   const { theme, toggleTheme } = useTheme();
   const outline = <nav className="study-outline" aria-label="Conversation outline"><span className="study-label">In this conversation</span>{prompts.map((prompt, i) => <button key={prompt} aria-current={selected === i ? 'true' : undefined} onClick={() => { setSelected(i); setHistory(false); document.getElementById(`exchange-${i}`)?.scrollIntoView({ block: 'start' }); }}><span>0{i + 1}</span>{prompt}</button>)}</nav>;
   return <main className="study" data-direction={direction}>
-    <div className="study-toolbar"><span className="study-label">Design studies</span><div role="group" aria-label="Design direction">{directions.map((d, i) => <button key={d.name} aria-pressed={direction === i} onClick={() => { setDirection(i); setHistory(false); }}>{d.name}</button>)}</div><a className="study-prototype" href="/conversation-transitions.html">Transition studies ↗</a></div>
+    <div className="study-toolbar"><span className="study-label">Design studies</span><div role="group" aria-label="Design direction">{directions.map((d, i) => <button key={d.name} aria-pressed={direction === i} onClick={() => { setDirection(i); setHistory(false); }}>{d.name}</button>)}</div></div>
     <header className="study-header"><a className="study-home" href="/" aria-label="Goop home">goop<span> / </span></a><span className="study-title">Planning a thoughtful launch</span><div className="study-wings"><Wings state="idle" onSettled={() => {}} /></div><ThemeToggle theme={theme} onToggle={toggleTheme}/></header>
     <section className="study-workspace" aria-label="Conversation preview">
       {direction === 2 && outline}

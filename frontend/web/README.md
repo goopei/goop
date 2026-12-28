@@ -1,18 +1,18 @@
 # Goop frontend
 
-Standalone React + TypeScript + Vite UI prototype with plain CSS. Conversations,
-facts, and attachments use local placeholders. There is no backend connection,
-API contract, upload, or persistence. UI experiences and mediums do not imply
-that an experiences API will exist.
+React + TypeScript + Vite UI with plain CSS. On the home page you pick one of your GitHub
+repositories in the composer and type what you want; that creates a thread and opens it. It needs
+the backend (see [Start a thread](#start-a-thread)). The signed-in home's apps, `terminal` and
+`takeout` are still canned.
 
 ## Run and check
 
-Use Node.js 24 (included in the devcontainer). From `web/`:
+Use Node.js 24. From `web/`:
 
 ```bash
 npm ci
-npm run dev       # Vite on :5173; no backend needed
-npm test          # Preview state, conversation history, and wing physics
+npm run dev       # Vite on :5173; proxies /api to the backend on :8080
+npm test          # Greeting, mock shell, wing physics, SSE parsing
 npm run typecheck # TypeScript without generating assets or a bundle
 npm run build     # Export artwork, check types, and build dist/
 npm run preview   # Serve the standalone built frontend
@@ -25,24 +25,59 @@ Extra Vite options can be passed through, for example `npm run dev -- --port 517
 
 ## Design studies
 
-With Vite running, open `/conversation-studies.html` to compare layouts or
-`/conversation-transitions.html` to compare follow-up transitions. The transition
-study includes replay, slow motion, simulated response delays, history, and custom
-prompts with scripted Markdown replies. Both studies run without the backend and
-are separate from the production entry point.
+With Vite running, open `/conversation-studies.html` to compare conversation layouts. It runs
+without the backend and is separate from the production entry point.
 
-## Try the local preview
+## Sandbox page
 
-1. Send any prompt to show a canned conversation reply.
-2. Ask `what is an orangutan?` to add the fact viewer. Select Food or Daily life.
-3. Send `just chat`, then `bring back the facts` to restore that selection.
-4. Send `open a fresh fact view` to start at the first topic, or `facts only`
-   to hide the conversation while preserving its local history.
-5. Pause a preparing preview, then use Continue preview to resume the same turn.
-6. Attach a file to preview its name; its contents are not uploaded or read.
+With Vite running, open `/sandbox.html`. It first asks you to sign in with
+GitHub (once per browser), then lets you create a sandbox, optionally with a GitHub repository cloned into it, and run shell
+commands in it, with output streamed as it arrives. It needs the backend on
+`:8080` (`make -C api-server/deploy dev` from the repo root); Vite proxies `/api`
+to it with the prefix stripped. A sandbox expires after about ten minutes, and
+the page then offers to create another. Like the design studies, the page is
+dev-only: `npm run build` does not include it.
 
-Returning home starts over. Reloading discards the workspace. Responses are
-canned, and the short simulated delay exists only to preview loading controls.
+## SQL page
+
+With Vite and the backend running, open `/sql.html` to run SQL against the
+backend's database and see the result as a table (Cmd or Ctrl+Enter runs it).
+One statement at a time, at most 1000 rows. It works only while
+`dev.sql_console` is on in `api-server/deploy/config.yml`, and is dev-only like
+the sandbox page.
+
+## ACP chat
+
+`src/features/acp/` is a chat with any ACP v2 agent over WebSocket, on the official SDK
+(`@agentclientprotocol/sdk`, the version acpd pins): `<AcpChat url cwd />` resumes or starts one
+session, shows its messages and tool calls, and prompts it. Nothing in it knows about Goop; what an
+agent needs beyond ACP (acpd's engine) is passed in as `sessionMeta`. A thread's page is this chat
+on its sandbox's agent.
+
+With Vite running, open `/acp.html` to use it against any agent, with no backend or sandbox: for a
+local acpd see "A real agent, locally" in `../../acpd/README.md` (`ws://127.0.0.1:3901/acp`). The
+session's id is kept in the page's address, so a reload resumes and replays it. Dev-only like the
+sandbox page.
+
+## Start a thread
+
+Needs the backend (`make -C api-server/deploy dev` from the repo root), which also runs the worker
+that brings sandboxes up.
+
+1. The chip in the composer shows the repository the work is on. The first time, it asks you to
+   connect GitHub.
+2. Click the chip to choose another: type to filter, Enter picks the first match, arrows move,
+   Escape closes. The choice is remembered in this browser.
+3. Type what you want and press Enter. The thread opens, showing the repository and your prompt.
+   Its id is in the URL (`?thread=<id>`), so a reload keeps it. The wordmark goes home.
+4. The page creates a sandbox for the thread with the repository cloned in it (minutes the first
+   time for a repository, while its image builds), then starts a Claude Code session in it and
+   sends your prompt. One row says what is happening while the sandbox starts; then the
+   conversation appears, with a composer under it to reply. The stop button cancels a running turn.
+
+The agent works in the sandbox whether or not the page is open. Reopening the thread connects to
+the same session and replays what it said. The sandbox itself pauses a few minutes after the last
+connection closes, which stops the agent until the thread is opened again.
 
 ## Where to change things
 
@@ -59,13 +94,11 @@ in the theme; local spacing and sizing live with the component.
 | Animated prompt suggestions | `src/features/chat/ChatComposer/placeholder.ts` |
 | Typing/erasing behavior | `src/features/chat/ChatComposer/AnimatedPlaceholder.tsx` |
 | Textarea sizing and focus | `src/features/chat/ChatComposer/useComposerTextarea.ts` |
-| Shared workspace and medium layout | `src/features/experiences/ExperienceFrame/ExperienceFrame.css` |
-| Active medium rendering and preview status | `src/features/experiences/ExperienceHost.tsx` |
-| Conversation reading sheet and history | `src/features/mediums/conversation/` |
-| Fact photo, topics, and detail cards | `src/features/mediums/fact-view/` |
-| Local navigation, state, and preview timers | `src/features/experiences/useExperience.ts` |
-| Placeholder interactions | `src/features/experiences/preview.ts` |
-| Canned replies, facts, photo attribution, and simulated delay | `src/features/experiences/previewContent.ts` |
+| The home composer that starts a thread | `src/features/threads/StartComposer.tsx` |
+| The repo chip and its menu | `src/features/threads/RepoPicker.tsx` |
+| An opened thread | `src/features/threads/ThreadView.tsx` |
+| Their styles | `src/features/threads/threads.css` |
+| Signed-in home (`/?signed-in`): apps list, rows, buttons | `src/features/apps/AppList/`; canned apps in `src/features/apps/MockApps.tsx` |
 | Wing spring behavior | `src/components/Wings/wingSpring.ts` |
 | Wing presentation | `src/components/Wings/Wings.css` |
 | Wing shape and glass colors | `src/assets/graphics/wingArtwork.ts`, then `npm run assets` |
@@ -73,32 +106,21 @@ in the theme; local spacing and sizing live with the component.
 | Favicon | `src/assets/graphics/wing-loop.svg`, then `npm run assets` |
 
 Visual durations are in milliseconds. CSS timing variables derive from the motion
-module and inherit from the app shell. The simulated response delay lives in `previewContent.ts`. Responsive overrides are near the bottom of each
-stylesheet; the fact medium uses container queries to adapt to its panel width.
+module and inherit from the app shell. Responsive overrides are near the bottom of each
+stylesheet.
 
 ## Organization and responsibilities
 
-`src/features/experiences/` owns frontend presentation types, local preview
-transitions, canned content, and the React state hook. `ExperienceHost.tsx`
-composes the active viewers inside `ExperienceFrame/`. Conversation and fact
-viewers live under `src/features/mediums/`; the composer lives under
-`src/features/chat/`. None of these types describe a server contract.
-
-The app keeps the composer and wings mounted across navigation. Medium instances
-retain state while hidden. Submitted attachments keep metadata for display only.
+`src/features/threads/` owns starting and showing threads. `StartComposer` puts `RepoPicker`
+(which lists `GET /repos`) in the composer's bar and calls `POST /threads` with the repo and the
+prompt. `ThreadView` reads a thread with `GET /threads/{id}`, and `useSandboxAgent` finds its agent: `POST /sandboxes`
+(the thread's id as the idempotency key), then `GET /sandboxes/{id}/agent` until the agent is up.
+The conversation is `AcpChat` (`src/features/acp/`, see [ACP chat](#acp-chat)) on that agent. The API's types are generated: see
+`src/api/client.ts`. The composer lives under `src/features/chat/`.
 
 Entrances advance on completion events. Reduced motion skips them, and animated
-placeholder/wing loops pause while the document is hidden. Conversation presents
-the current prompt and its replies together on a reading sheet. History lists
-questions rather than individual messages; new turns bring the new exchange forward.
-Responses render Markdown through `react-markdown` and `remark-gfm`, including
-tables, task lists, links, and fenced code. Raw HTML is skipped and the renderer’s
-default URL filtering stays enabled. Wide tables and code scroll within the sheet.
-New turns use a prompt handoff: the visible answer fades upward, the submitted
-question rises from the composer, and the reply enters gently from the left.
-Response reveal waits for that handoff; the local preview timer runs independently.
-History changes do not replay the handoff. Reduced motion skips both handoff
-and typing animation. Timing is centralized in `src/styles/motion.ts`.
+placeholder/wing loops pause while the document is hidden. Timing is centralized in
+`src/styles/motion.ts`.
 
 ## Artwork and design references
 

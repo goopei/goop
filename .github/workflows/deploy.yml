@@ -1,0 +1,45 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One apply at a time, and never cancel one halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    # The environment only deploys from main, so a pull request cannot read these secrets.
+    environment: production
+    env:
+      # shortcut: long-lived AWS keys in an environment secret, switch to GitHub OIDC and an IAM
+      # role when more than one person can merge.
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+      # What cloudflare/terraform.tfvars holds on a laptop.
+      TF_VAR_zone: ${{ vars.TF_VAR_ZONE }}
+      TF_VAR_hostname: ${{ vars.TF_VAR_HOSTNAME }}
+      TF_VAR_access_emails: ${{ secrets.TF_VAR_ACCESS_EMAILS }}
+      TF_IN_AUTOMATION: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+      # terraform-state is not here: it keeps its state on a laptop and is applied once by hand.
+      - run: |
+          set -eu
+          for stack in lightsail cloudflare; do
+            terraform -chdir=$stack init -input=false -backend-config="bucket=$TF_STATE_BUCKET"
+            terraform -chdir=$stack plan -input=false -out=tfplan
+            terraform -chdir=$stack apply -input=false tfplan
+          done

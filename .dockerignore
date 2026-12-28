@@ -1,0 +1,9 @@
+# For images built from the repo root (deploy/compose.yml, workflows/deploy/publish).
+.git
+**/node_modules
+**/dist
+# Secrets never enter a build context.
+secrets/files
+secrets/encrypted
+deploy/secrets
+**/.env

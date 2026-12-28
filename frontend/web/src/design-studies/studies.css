@@ -8,7 +8,6 @@
 .study-toolbar>div {display:flex;gap:4px}
 .study-toolbar button {border:0;background:transparent;border-radius:6px;font-size:12px;padding:10px 14px;color:var(--muted-text)}
 .study-toolbar button[aria-pressed=true] {background:var(--control-active);color:var(--text)}
-.study-prototype {margin-left:auto;font-size:11px;color:var(--muted-text)}
 .study-header {position:relative;display:flex;align-items:center;gap:15px;height:85px;padding:0 36px;flex:none}
 .study-home {font-size:23px;letter-spacing:-1.5px;color:var(--text);text-decoration:none}
 .study-home span {font-size:17px;color:var(--muted-text);margin-left:14px}
@@ -56,7 +55,7 @@
 .study[data-direction='2'] .study-scroll {padding-top:10px}
 @media(max-width:760px) {
 .study-toolbar {padding:8px 10px;gap:8px;flex-wrap:wrap;justify-content:center}
-.study-toolbar>.study-label,.study-prototype {display:none}
+.study-toolbar>.study-label {display:none}
 .study-toolbar button {font-size:10px;padding:10px 9px}
 .study-header {height:72px;padding:0 20px}
 .study-title {max-width:145px;font-size:10px}

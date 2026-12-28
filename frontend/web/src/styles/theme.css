@@ -1,88 +1,89 @@
-/* Shared color palette. Override the same tokens in the dark theme below. */
+/* V2 palette, from the "F5 · silver, dark wings" board. Override the primitives
+   in the dark theme below; the aliases under them follow. */
 :root {
   color-scheme: light;
-  /* Page and text. */
-  --page-base: #dfedf9;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* Page, surfaces and lines. */
+  --page-base: #fafaf9;
+  --surface: #ffffff;
+  --border: #e4e4e7;
+  --divider: #f0efed;
+  --row-divider: #edecea;
+  --card-shadow:
+    0 1px 2px rgb(24 24 27 / 4%), 0 12px 32px -12px rgb(24 24 27 / 12%);
+  /* Text. */
+  --text: #18181b;
+  --body-text: #3f3f46;
+  --muted-text: #6b6b73;
+  /* Icon tiles, and the one accent: the "Needs you" dot. */
+  --tile: #eeeff1;
+  --tile-icon: #5c6068;
+  /* A user's message in a chat. */
+  --bubble: #f4f4f5;
+  --attention: #e5532d;
+  --accent: #18181b;
+  /* Primary button. */
+  --send-background: #18181b;
+  --send-text: #ffffff;
+  --send-hover: #3f3f46;
+  --send-active: #000000;
+  --send-disabled: #e4e4e7;
+  --send-disabled-text: #71717a;
+  --app-progress-track: #e7e5e4;
+  /* Photo captions sit on images, so they ignore the theme. */
   --photo-caption-text: #ffffff;
   --photo-caption-shadow: rgb(0 0 0 / 68%);
+
+  /* V1 names still used by the experience, sandbox and study pages. */
+  --backdrop: var(--page-base);
   --grain-blend: normal;
-  --text: #223553;
-  --muted-text: #637394;
-  --accent: #527db6;
-  /* Glass surfaces. */
-  --glass: rgb(255 255 255 / 48%);
-  --glass-solid: #eef3f9;
-  --glass-border: rgb(255 255 255 / 40%);
-  --glass-shadow: rgb(50 69 99 / 25%);
-  /* Icon controls. */
-  --control-text: #637394;
-  --control-hover-text: #344f70;
-  --control-hover: rgb(255 255 255 / 28%);
-  --control-active: rgb(111 145 182 / 12%);
-  /* Send and stop button. */
-  --send-background: #242424;
-  --send-text: #ffffff;
-  --send-hover: #363636;
-  --send-active: #151515;
-  --send-disabled: rgb(36 36 36 / 25%);
-  --send-disabled-text: rgb(255 255 255 / 90%);
-  /* Attachment chips. */
-  --attachment-text: #3b4b60;
-  --attachment-border: rgb(255 255 255 / 60%);
-  --attachment-background: rgb(255 255 255 / 16%);
-  --attachment-control: #506987;
-  /* Live page background. */
-  --backdrop:
-    radial-gradient(
-      ellipse at 28% 74%,
-      rgb(172 214 250 / 48%),
-      transparent 48%
-    ),
-    radial-gradient(
-      ellipse at 50% 22%,
-      rgb(255 255 255 / 85%),
-      transparent 55%
-    ),
-    linear-gradient(130deg, #eeebfc 0%, #e0effb 52%, #f6edf9 100%);
+  --glass: var(--surface);
+  --glass-solid: var(--surface);
+  --glass-border: var(--border);
+  --glass-shadow: rgb(24 24 27 / 12%);
+  --control-text: var(--muted-text);
+  --control-hover-text: var(--text);
+  --control-hover: var(--tile);
+  --control-active: var(--border);
+  --attachment-text: var(--body-text);
+  --attachment-border: var(--border);
+  --attachment-background: var(--surface);
+  --attachment-control: var(--muted-text);
+  --app-strip-surface: var(--surface);
+  --app-strip-border: var(--border);
+  --app-cell-surface: var(--surface);
+  --app-cell-divider: var(--divider);
+  --app-summary-text: var(--body-text);
+  --app-button-border: var(--border);
+  --app-button-text: var(--text);
 }
 
+/* Not on any board: the same roles on the zinc scale. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* Page and text. */
-  --page-base: #19202c;
-  --grain-blend: soft-light;
-  --text: #dce4f1;
-  --muted-text: #a2aec2;
-  --accent: #a9c1e8;
-  /* Glass surfaces. */
-  --glass: rgb(36 46 64 / 62%);
-  --glass-solid: #293448;
-  --glass-border: rgb(175 196 229 / 14%);
-  --glass-shadow: rgb(5 10 20 / 32%);
-  /* Icon controls. */
-  --control-text: #a9b8d0;
-  --control-hover-text: #e5edfa;
-  --control-hover: rgb(168 193 234 / 10%);
-  --control-active: rgb(168 193 234 / 14%);
-  /* Send and stop button. */
-  --send-background: #dedee2;
+  --page-base: #18181b;
+  --surface: #232326;
+  --border: #3f3f46;
+  --divider: #2e2e33;
+  --row-divider: #2e2e33;
+  --card-shadow:
+    0 1px 2px rgb(0 0 0 / 30%), 0 12px 32px -12px rgb(0 0 0 / 60%);
+  --text: #fafaf9;
+  --body-text: #d4d4d8;
+  --muted-text: #a1a1aa;
+  --tile: #2e2e33;
+  --tile-icon: #a1a1aa;
+  --bubble: #2e2e33;
+  --attention: #f0704e;
+  --accent: #fafaf9;
+  --send-background: #fafaf9;
   --send-text: #18181b;
-  --send-hover: #f0f0f2;
-  --send-active: #c5c5cc;
-  --send-disabled: rgb(168 193 234 / 14%);
-  --send-disabled-text: #97979e;
-  /* Attachment chips. */
-  --attachment-text: #d0dcee;
-  --attachment-border: rgb(255 255 255 / 16%);
-  --attachment-background: rgb(255 255 255 / 5%);
-  --attachment-control: #b2c5e0;
-  /* Live page background. */
-  --backdrop:
-    radial-gradient(ellipse at 28% 74%, rgb(62 100 151 / 22%), transparent 55%),
-    radial-gradient(
-      ellipse at 50% 22%,
-      rgb(106 121 158 / 16%),
-      transparent 58%
-    ),
-    linear-gradient(130deg, #222334 0%, #192332 52%, #292433 100%);
+  --send-hover: #e4e4e7;
+  --send-active: #d4d4d8;
+  --send-disabled: #3f3f46;
+  --send-disabled-text: #a1a1aa;
+  --app-progress-track: #3f3f46;
+  --glass-shadow: rgb(0 0 0 / 60%);
 }

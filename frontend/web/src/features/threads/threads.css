@@ -1,0 +1,183 @@
+.repo-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted-text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The repo chip in the composer's bar, and the menu it opens. */
+.repo-picker {
+  position: relative;
+}
+.repo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 8px 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.repo-chip-fixed {
+  cursor: default;
+}
+.repo-chip:disabled {
+  color: var(--muted-text);
+  cursor: default;
+}
+.repo-chip .repo-icon {
+  stroke: var(--body-text);
+}
+.repo-chip-chevron {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--tile-icon);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.repo-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(340px, 80vw);
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  font-size: 14px;
+  line-height: 20px;
+}
+.repo-menu input {
+  height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-bottom: 1px solid var(--divider);
+  outline: none;
+  background: transparent;
+  color: var(--text);
+}
+.repo-menu input::placeholder {
+  color: var(--muted-text);
+  opacity: 1;
+}
+.repo-menu ul {
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.repo-menu li button,
+.repo-menu > a,
+.repo-menu-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 14px;
+  border: none;
+  background: transparent;
+  color: var(--body-text);
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.repo-menu-empty {
+  color: var(--muted-text);
+  cursor: default;
+}
+.repo-menu > a {
+  min-height: 44px;
+  border-top: 1px solid var(--divider);
+}
+.repo-menu li button:is(:hover, :focus-visible),
+.repo-menu > a:is(:hover, :focus-visible),
+.repo-menu li button[aria-current="true"] {
+  outline: none;
+  background: var(--tile);
+}
+.repo-menu li button[aria-current="true"] {
+  color: var(--text);
+  font-weight: 500;
+}
+.repo-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.start-problem {
+  margin: 12px 0 0;
+  color: var(--body-text);
+  font-size: 13px;
+}
+.start-problem a {
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+
+/* An opened thread: the chat fills the unfold card (App.css), which fills the page under the header. */
+.unfold-card.thread-card {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  min-height: min(480px, 70dvh);
+}
+/* The sandbox pane widens the card, and the header with it (C2). */
+.app-shell:has(.thread-chat:not([hidden]) .acp-chat[data-sandbox]) {
+  --wide-column: 1200px;
+}
+.thread-chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.thread-chat[hidden] {
+  display: none;
+}
+/* The terminal, opened from the sandbox pane, fills the card in the chat's place. */
+.thread-card > .terminal {
+  flex: 1;
+  min-height: 0;
+}
+.thread-card .terminal-output {
+  flex: 1;
+  height: auto;
+}
+.thread-failed {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 16px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+.thread-failed p {
+  margin: 0;
+}

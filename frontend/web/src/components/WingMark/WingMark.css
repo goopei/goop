@@ -1,0 +1,47 @@
+.wing-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+}
+.wing-mark-left {
+  display: flex;
+  transform: scaleX(-1);
+}
+.wing-mark-wing {
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+  fill: currentColor;
+  transform-origin: 6.5% 70%;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wing-mark[data-pose="idle"] .wing-mark-wing {
+  transform: rotate(44deg) scale(0.8);
+}
+.wing-mark[data-pose="needs"] .wing-mark-wing {
+  transform: rotate(-4deg);
+}
+.wing-mark[data-pose="open"] .wing-mark-wing {
+  transform: rotate(-26deg) scale(1.08);
+}
+.wing-mark[data-pose="working"] .wing-mark-wing {
+  transform: rotate(-4deg);
+  animation: wing-mark-flap 0.55s ease-in-out infinite alternate;
+}
+@keyframes wing-mark-flap {
+  from {
+    transform: rotate(20deg);
+  }
+  to {
+    transform: rotate(-24deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wing-mark-wing {
+    transition: none;
+  }
+  .wing-mark[data-pose="working"] .wing-mark-wing {
+    animation: none;
+  }
+}

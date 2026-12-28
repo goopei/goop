@@ -1,4 +1,10 @@
-import { useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import {
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import type { SubmittedMessage } from "../types";
 import AnimatedPlaceholder from "./AnimatedPlaceholder";
 import useComposerTextarea from "./useComposerTextarea";
@@ -8,6 +14,8 @@ type ChatComposerProps = {
   home?: boolean;
   animatePlaceholder: boolean;
   placeholder?: string;
+  // Shown at the start of a bar under the text, which the actions then move down to.
+  leading?: ReactNode;
   busy?: boolean;
   disabled?: boolean;
   onStop?: () => void;
@@ -20,6 +28,7 @@ export default function ChatComposer({
   // home = false, // Restore with the homepage suggestions below.
   animatePlaceholder,
   placeholder,
+  leading,
   busy = false,
   disabled = false,
   onStop,
@@ -72,7 +81,7 @@ export default function ChatComposer({
   return (
     <>
       <form
-        className="chat-composer"
+        className={leading ? "chat-composer chat-composer-barred" : "chat-composer"}
         onSubmit={(event) => {
           event.preventDefault();
           void sendMessage();
@@ -118,6 +127,7 @@ export default function ChatComposer({
             ))}
           </ul>
         )}
+        {leading && <div className="chat-composer-leading">{leading}</div>}
         <div className="chat-composer-actions">
           <button
             type="button"
@@ -144,17 +154,20 @@ export default function ChatComposer({
               </svg>
             </button>
           ) : (
-            <button
-              type="submit"
-              className="chat-composer-action chat-composer-submit"
-              aria-label="Send message"
-              title="Send message"
-              disabled={!canSubmit || disabled || sending}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 19V5m-6 6 6-6 6 6" />
-              </svg>
-            </button>
+            // A return keycap that appears once there is something to send.
+            canSubmit && (
+              <button
+                type="submit"
+                className="chat-composer-action chat-composer-submit"
+                aria-label="Send, or press Enter"
+                title="Send"
+                disabled={disabled || sending}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 5v7a3 3 0 0 1-3 3H5m4-4-4 4 4 4" />
+                </svg>
+              </button>
+            )
           )}
         </div>
         <input
