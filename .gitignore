@@ -1,6 +1,6 @@
 # Compiled binaries
-/api-server/trading
-/sandboxd/bin/
+/server/api-server/trading
+/sandbox/sandboxd/bin/
 
 # Test and coverage output
 *.test
@@ -31,8 +31,8 @@ dist/
 # Local secrets
 /secrets/files/
 
-# Production secrets as deploy/deploy.sh decrypts them on the server
-/deploy/secrets/
+# Production secrets as infra/deploy/deploy.sh decrypts them on the server
+/infra/deploy/secrets/
 
-# Who may sign in, and other values of ours (cloudflare/terraform.tfvars.example)
+# Who may sign in, and other values of ours (infra/cloudflare/terraform.tfvars.example)
 *.tfvars

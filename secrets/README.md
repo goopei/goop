@@ -34,7 +34,7 @@ as a private key) sit beside it.
 ```
 
 The three `AWS_` values let the LLM gateway call Amazon Bedrock. `ANTHROPIC_API_KEY` or
-`OPENAI_API_KEY` can be added for models that go to those providers (see `llm-gateway/`).
+`OPENAI_API_KEY` can be added for models that go to those providers (see `server/llm-gateway/`).
 
 ## Encrypted secrets
 
@@ -45,11 +45,11 @@ changed and not what it is. `../.sops.yaml` lists the keys that can decrypt each
 | File | Holds | Who can decrypt |
 | --- | --- | --- |
 | `production.json` | production's `local.json`: the names above, with `POSTGRES_URL` on the compose database | you, the server |
-| `production.env` | production's `deploy/.env`: see `../deploy/.env.example` | you, the server |
+| `production.env` | production's `infra/deploy/.env`: see `../infra/deploy/.env.example` | you, the server |
 | `github_app_private_key.pem` | the GitHub App's key | you, the server |
 | `terraform.env` | what Terraform runs with: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `CLOUDFLARE_API_TOKEN` | you |
 
-The server decrypts the first three on each deploy (`../deploy/deploy.sh`). It cannot read
+The server decrypts the first three on each deploy (`../infra/deploy/deploy.sh`). It cannot read
 `terraform.env`, which can change every account.
 
 ### Set up, once

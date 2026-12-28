@@ -19,18 +19,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: acpd, dockerfile: acpd/deploy/ci/Dockerfile, script: acpd/deploy/ci/ci.sh }
-          - { name: api-server, dockerfile: api-server/deploy/ci.Dockerfile, script: api-server/deploy/ci.sh }
-          - { name: database, dockerfile: database/deploy/ci/Dockerfile, script: database/deploy/ci/ci.sh }
-          - { name: e2b, dockerfile: e2b/deploy/ci/Dockerfile, script: e2b/deploy/ci/ci.sh }
-          - { name: sandboxd, dockerfile: sandboxd/deploy/ci/Dockerfile, script: sandboxd/deploy/ci/ci.sh }
-          - { name: workflows, dockerfile: workflows/deploy/ci/Dockerfile, script: workflows/deploy/ci/ci.sh }
+          - { name: acpd, dockerfile: sandbox/acpd/deploy/ci/Dockerfile, script: sandbox/acpd/deploy/ci/ci.sh }
+          - { name: api-server, dockerfile: server/api-server/deploy/ci.Dockerfile, script: server/api-server/deploy/ci.sh }
+          - { name: database, dockerfile: server/database/deploy/ci/Dockerfile, script: server/database/deploy/ci/ci.sh }
+          - { name: e2b, dockerfile: sandbox/e2b/deploy/ci/Dockerfile, script: sandbox/e2b/deploy/ci/ci.sh }
+          - { name: sandboxd, dockerfile: sandbox/sandboxd/deploy/ci/Dockerfile, script: sandbox/sandboxd/deploy/ci/ci.sh }
+          - { name: workflows, dockerfile: server/workflows/deploy/ci/Dockerfile, script: server/workflows/deploy/ci/ci.sh }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t ci -f ${{ matrix.dockerfile }} "$(dirname ${{ matrix.dockerfile }})"
-      # The whole repo is mounted: projects reach into each other (sandboxd/client reads acpd,
-      # api-server tests ../secrets). buildvcs is off because git refuses a checkout owned by
+      # The whole repo is mounted: projects reach into each other (sandbox/sandboxd/client reads sandbox/acpd,
+      # server/api-server tests ../../secrets). buildvcs is off because git refuses a checkout owned by
       # another user, which the mounted one is.
       - run: docker run --rm -v "$PWD:/src" -w /src -e GOFLAGS=-buildvcs=false ci sh ${{ matrix.script }}
 
@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend/web
+        working-directory: web
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,7 +56,7 @@ jobs:
         with:
           terraform_version: 1.17.3
       - run: |
-          for stack in terraform-state lightsail cloudflare; do
+          for stack in infra/terraform-state infra/lightsail infra/cloudflare; do
             terraform -chdir=$stack fmt -check -recursive
             terraform -chdir=$stack init -backend=false -input=false
             terraform -chdir=$stack validate

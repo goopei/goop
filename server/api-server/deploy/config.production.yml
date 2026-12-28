@@ -1,0 +1,34 @@
+# Production's copy of config.yml: infra/deploy/compose.yml mounts it over config.yml in the api
+# container. Keep the two in step; only the settings marked "production:" differ.
+api:
+  # production: the API as browsers reach it, behind Caddy's /api (infra/deploy/Caddyfile).
+  # goop.example.com is a placeholder until the domain is bought; it is also in github.callback_url.
+  public_url: https://goop.example.com/api
+e2b:
+  api_url: https://api.e2b.app
+  api_key: "{{ secrets['E2B_API_KEY'] }}"
+  sandbox_domain: e2b.app
+sandboxes:
+  # How long a stopped sandbox, resumed because someone opened its editor or terminal link, runs
+  # waiting for them to connect; from then on the worker keeps it running while it is in use.
+  # Keep it at the worker's keepalive.extension (server/workflows/deploy/config.yml).
+  resume_timeout: 5m
+postgres:
+  # Connection URL, e.g. postgres://user:password@host:5432/dbname
+  url: "{{ secrets['POSTGRES_URL'] }}"
+temporal:
+  # production: the temporal service in infra/deploy/compose.yml.
+  address: temporal:7233
+github:
+  url: https://github.com
+  api_url: https://api.github.com
+  client_id: "{{ secrets['GITHUB_APP_CLIENT_ID'] }}"
+  client_secret: "{{ secrets['GITHUB_APP_CLIENT_SECRET'] }}"
+  # production: our callback route as the browser reaches it. The GitHub App must list this exact URL.
+  callback_url: https://goop.example.com/api/connect/github/callback
+connect:
+  # Encrypts the tokens kept in the connections table: 32 random bytes in base64.
+  encryption_key: "{{ secrets['CONNECT_ENCRYPTION_KEY'] }}"
+dev:
+  # production: off. POST /dev/sql runs any SQL.
+  sql_console: false
