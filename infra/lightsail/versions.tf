@@ -8,7 +8,7 @@ terraform {
     }
   }
 
-  # The state lives in the private bucket ../terraform-state makes, never in git. The bucket's
+  # The state lives in the private bucket ../terraform-state/create.sh makes, never in git. The bucket's
   # name has the account id in it, so `terraform init` is told it (README.md).
   backend "s3" {
     key          = "aws/terraform.tfstate"

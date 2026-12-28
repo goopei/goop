@@ -38,26 +38,28 @@ its commands.
    key file in your password manager ([secrets](secrets/README.md#set-up-once)).
 3. **Terraform's credentials.** In the Cloudflare dashboard, open Zero Trust once and make an API
    token ([cloudflare](infra/cloudflare/README.md#before-the-first-apply)). In AWS, make an access key
-   for a user that can manage Lightsail and S3. Write `AWS_ACCESS_KEY_ID`,
-   `AWS_SECRET_ACCESS_KEY` and `CLOUDFLARE_API_TOKEN` to `secrets/encrypted/terraform.env`, run
+   for a user that can manage Lightsail and S3. Write them to `secrets/encrypted/terraform.env`
+   with the other values [secrets](secrets/README.md#encrypted-secrets) lists for it, make the
+   deploy workflow's key ([secrets](secrets/README.md#set-up-once)), run
    `sops encrypt -i secrets/encrypted/terraform.env`, and commit.
-4. **State bucket.** Apply [terraform-state](infra/terraform-state/README.md).
-5. **Server.** Apply [lightsail](infra/lightsail/README.md).
-6. **Hostname.** Choose it, write `infra/cloudflare/terraform.tfvars`, and put it in
-   `server/api-server/deploy/config.production.yml` in place of `goop.example.com` (two lines).
-7. **Tunnel, DNS and Access.** Apply [cloudflare](infra/cloudflare/README.md).
-8. **The server's key.** On the server, `mkdir -p ~/.config/sops/age && age-keygen -o
+4. **Hostname.** It is `TF_VAR_hostname` in `terraform.env`; keep the two lines of
+   `server/api-server/deploy/config.production.yml` that name it (`goop.studio`) on it.
+5. **Push to main.** The deploy workflow makes the state bucket
+   ([terraform-state](infra/terraform-state/README.md)), the server
+   ([lightsail](infra/lightsail/README.md)), and the tunnel, DNS and Access
+   ([cloudflare](infra/cloudflare/README.md)). Nothing here is applied from a laptop.
+6. **The server's key.** On the server, `mkdir -p ~/.config/sops/age && age-keygen -o
    ~/.config/sops/age/keys.txt`. Put the public key it prints in `.sops.yaml` as `server`.
-9. **Production's secrets.** Write `production.env`, `production.json` and
+7. **Production's secrets.** Write `production.env`, `production.json` and
    `github_app_private_key.pem` in `secrets/encrypted/`, encrypt each with `sops encrypt -i`, and
    commit ([secrets](secrets/README.md#encrypted-secrets) lists what each holds). `TUNNEL_TOKEN`
    is `terraform -chdir=infra/cloudflare output -raw tunnel_token`.
-10. **GitHub App.** Add the callback URL `https://<hostname>/api/connect/github/callback`.
-11. **Images.** Publish `sandboxd` and `acpd` (`sandbox/sandboxd/deploy/publish/publish.sh`,
+8. **GitHub App.** Add the callback URL `https://<hostname>/api/connect/github/callback`.
+9. **Images.** Publish `sandboxd` and `acpd` (`sandbox/sandboxd/deploy/publish/publish.sh`,
     `sandbox/acpd/deploy/publish/publish.sh`) and put the versions they print in `production.env`.
-12. **Push**, then on the server clone the repo, `docker login ghcr.io`, and run
+10. **Push**, then on the server clone the repo, `docker login ghcr.io`, and run
     `infra/deploy/deploy.sh` ([deploy](infra/deploy/README.md)).
-13. **Check.** The server's address (`terraform -chdir=infra/lightsail output server_ip`) answers
+11. **Check.** The server's address (`terraform -chdir=infra/lightsail output server_ip`) answers
     nothing on 80 or 443. The hostname shows Cloudflare's login, and after it the app loads and
     `https://<hostname>/api/openapi.json` returns the spec.
 
@@ -71,10 +73,9 @@ its commands.
 - **After a merge**, [deploy.yml](.github/workflows/deploy.yml) deploys the projects changed since the last successful deploy.
   [.github/projects](.github/projects) lists each project with the paths that deploy it; running the
   workflow by hand deploys them all. Today the projects are `infra/lightsail/` and `infra/cloudflare/`,
-  planned and applied in that order. Its credentials live on the `production` environment in GitHub, which only
-  `main` can use: secrets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `CLOUDFLARE_API_TOKEN` and
-  `TF_VAR_ACCESS_EMAILS` (a JSON list), and variables `TF_STATE_BUCKET`, `TF_VAR_ZONE` and
-  `TF_VAR_HOSTNAME`. So after the first setup above, steps 5 and 7 happen on merge.
+  planned and applied in that order. Everything it runs with is in `secrets/encrypted/terraform.env`; GitHub
+  holds only the key that decrypts it, the secret `SOPS_AGE_KEY` on the `production` environment,
+  which only `main` can use.
 
-Still by hand: `infra/terraform-state/`, publishing images and E2B templates, and `infra/deploy/deploy.sh`
+Still by hand: publishing images and E2B templates, and `infra/deploy/deploy.sh`
 on the server.

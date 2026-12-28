@@ -38,7 +38,7 @@ func newHTTPClient() *http.Client {
 
 func newConfig() (config.Config, error) {
 	// shortcut: always the local secrets file, choose the secret-manager Store here when production has one.
-	store, err := secrets.OpenFile("../../secrets/files/local.json")
+	store, err := secrets.Open("../../secrets/files/local.json", secrets.APIServer)
 	if err != nil {
 		return config.Config{}, err
 	}

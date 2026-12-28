@@ -7,12 +7,14 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/qualanwoodard/goop/secrets"
 )
 
 func TestParse(t *testing.T) {
-	secrets := map[string]string{"KEY": `a"b: c`}
+	values := map[string]string{"KEY": `a"b: c`}
 	lookup := func(name string) (string, error) {
-		if v, ok := secrets[name]; ok {
+		if v, ok := values[name]; ok {
 			return v, nil
 		}
 		return "", errors.New("unset")
@@ -25,15 +27,15 @@ func TestParse(t *testing.T) {
 	if _, err := parse([]byte("registry:\n  password: \"{{ secrets['NOPE'] }}\"\n"), lookup); err == nil {
 		t.Error("parse with an unset secret = nil error, want an error")
 	}
-	// The real file must load once its secrets are given.
-	if cfg, err := Load("../../../deploy/config.yml", func(string) (string, error) { return "x", nil }); err != nil || cfg.Registry.Host == "" || cfg.E2B.APIURL == "" {
+	// The real file must load with the secrets secrets/contract.json gives the worker, and no others.
+	if cfg, err := Load("../../../deploy/config.yml", secrets.Fake(secrets.Worker).Get); err != nil || cfg.Registry.Host == "" || cfg.E2B.APIURL == "" {
 		t.Errorf("Load = %+v, %v", cfg, err)
 	}
 }
 
 // Production's copy differs from config.yml only in where Temporal and the API server are.
 func TestProductionMatchesLocal(t *testing.T) {
-	x := func(string) (string, error) { return "x", nil }
+	x := secrets.Fake(secrets.Worker).Get
 	local, err := Load("../../../deploy/config.yml", x)
 	if err != nil {
 		t.Fatal(err)

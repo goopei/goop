@@ -1,5 +1,6 @@
 # The deployable projects. One line each: its name, then the paths whose changes deploy it
 # (git pathspecs, so a folder or a glob like secrets/*.go). affected.sh reads this, and
 # workflows/deploy.yml runs a project's deploy when affected.sh names it.
-lightsail   infra/lightsail
-cloudflare  infra/cloudflare
+# Both run with secrets/encrypted/terraform.env, and cloudflare takes its variables from it.
+lightsail   infra/lightsail secrets/encrypted/terraform.env
+cloudflare  infra/cloudflare secrets/encrypted/terraform.env
