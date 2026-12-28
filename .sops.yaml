@@ -3,7 +3,7 @@
 # After changing a list: sops updatekeys <each file the rule covers>.
 keys:
   - &qualan age1danlmulf6x6ed33v5f9l72h5s24587t8krfnzyds5xlmqkjq7dyq5zpmys
-  - &server age1REPLACE_WITH_THE_SERVERS_PUBLIC_KEY
+  - &server age1x4y3c3jphnxc2v2d7jh4qugwmj0j0mznz5mpuvxeum6hr2fagakswd66da
   # Its private half is the SOPS_AGE_KEY secret on GitHub's production environment, and nowhere else.
   - &ci age15zygtesxwet3fqhsqj8zhu0kvuxfl48sj0tsxh46yuw8cmq78y7scyx2gy
 

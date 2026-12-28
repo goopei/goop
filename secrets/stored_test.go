@@ -71,6 +71,8 @@ func TestOtherReadersMatchContract(t *testing.T) {
 	same(t, "infra/deploy/compose.yml", found(read("../infra/deploy/compose.yml"), `\$\{([A-Z_]+)`), deployEnv, nil)
 	same(t, "infra/deploy/.env.example", envNames(read("../infra/deploy/.env.example")), deployEnv, nil)
 
+	same(t, "infra/deploy/deploy.sh", found(read("../infra/deploy/deploy.sh"), `--extract '\["([A-Z_]+)"\]'`), contract[Deploy].required, nil)
+
 	makefile := read("../server/llm-gateway/deploy/Makefile")
 	gateway := append(strings.Fields(string(regexp.MustCompile(`PROVIDER_KEYS := (.*)`).FindSubmatch(makefile)[1])),
 		found(makefile, `jq -er \.([A-Z_]+)`)...)

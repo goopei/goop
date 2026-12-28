@@ -15,9 +15,9 @@ const (
 	// E2B's API key, which creates and resumes sandboxes.
 	E2BAPIKey = "E2B_API_KEY" // api-server, worker
 	// A classic personal access token with write:packages.
-	GHCRToken = "GHCR_TOKEN" // worker
+	GHCRToken = "GHCR_TOKEN" // worker, deploy
 	// The GitHub account that owns the sandbox images.
-	GHCRUsername = "GHCR_USERNAME" // worker
+	GHCRUsername = "GHCR_USERNAME" // worker, deploy
 	// The GitHub App's client ID.
 	GitHubAppClientID = "GITHUB_APP_CLIENT_ID" // api-server, worker
 	// The GitHub App's client secret, for sign-in.
@@ -40,6 +40,7 @@ const (
 const (
 	APIServer  Reader = "api-server"
 	Database   Reader = "database"
+	Deploy     Reader = "deploy"
 	LLMGateway Reader = "llm-gateway"
 	Worker     Reader = "worker"
 )
@@ -48,6 +49,7 @@ const (
 var contract = map[Reader]access{
 	APIServer:  {required: []string{"CONNECT_ENCRYPTION_KEY", "E2B_API_KEY", "GITHUB_APP_CLIENT_ID", "GITHUB_APP_CLIENT_SECRET", "POSTGRES_URL"}, optional: []string(nil), files: []string(nil)},
 	Database:   {required: []string{"POSTGRES_URL"}, optional: []string(nil), files: []string(nil)},
+	Deploy:     {required: []string{"GHCR_TOKEN", "GHCR_USERNAME"}, optional: []string(nil), files: []string(nil)},
 	LLMGateway: {required: []string{"AWS_ACCESS_KEY_ID", "AWS_REGION", "AWS_SECRET_ACCESS_KEY"}, optional: []string{"ANTHROPIC_API_KEY", "LLM_GATEWAY_MASTER_KEY", "OPENAI_API_KEY"}, files: []string(nil)},
 	Worker:     {required: []string{"AWS_ACCESS_KEY_ID", "AWS_REGION", "AWS_SECRET_ACCESS_KEY", "E2B_API_KEY", "GHCR_TOKEN", "GHCR_USERNAME", "GITHUB_APP_CLIENT_ID"}, optional: []string(nil), files: []string{"github_app_private_key.pem"}},
 }

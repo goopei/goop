@@ -28,6 +28,7 @@ CI (`go test` here and in each project) fails when any of these disagree:
 | `encrypted/production.json`, `production.env`, `terraform.env` | hold exactly its names (sops leaves names readable, so no key is needed) |
 | `deploy/config.yml` and `config.production.yml` of the API server and the worker | refer only to their reader's secrets |
 | `infra/deploy/compose.yml`, `.env.example` | use exactly `deploy_env` |
+| `infra/deploy/deploy.sh` | extracts exactly the `deploy` reader's secrets |
 | `server/llm-gateway/deploy/Makefile` | passes exactly the gateway's secrets |
 
 A secret marked `optional` need not be stored everywhere. Not checked: a secret a reader is given

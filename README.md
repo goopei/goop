@@ -57,8 +57,8 @@ its commands.
 8. **GitHub App.** Add the callback URL `https://<hostname>/api/connect/github/callback`.
 9. **Images.** Publish `sandboxd` and `acpd` (`sandbox/sandboxd/deploy/publish/publish.sh`,
     `sandbox/acpd/deploy/publish/publish.sh`) and put the versions they print in `production.env`.
-10. **Push**, then on the server clone the repo, `docker login ghcr.io`, and run
-    `infra/deploy/deploy.sh` ([deploy](infra/deploy/README.md)).
+10. **Push**, then on the server clone the repo and run `infra/deploy/deploy.sh` once
+    ([deploy](infra/deploy/README.md)). After that, merging to `main` deploys.
 11. **Check.** The server's address (`terraform -chdir=infra/lightsail output server_ip`) answers
     nothing on 80 or 443. The hostname shows Cloudflare's login, and after it the app loads and
     `https://<hostname>/api/openapi.json` returns the spec.
@@ -77,5 +77,6 @@ its commands.
   holds only the key that decrypts it, the secret `SOPS_AGE_KEY` on the `production` environment,
   which only `main` can use.
 
-Still by hand: publishing images and E2B templates, and `infra/deploy/deploy.sh`
-on the server.
+The server deploys itself: a timer on it checks `main` every 5 minutes and runs
+`infra/deploy/deploy.sh` when it has moved ([deploy](infra/deploy/README.md)). Still by hand:
+publishing images and E2B templates.
