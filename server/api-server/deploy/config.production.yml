@@ -2,8 +2,8 @@
 # container. Keep the two in step; only the settings marked "production:" differ.
 api:
   # production: the API as browsers reach it, behind Caddy's /api (infra/deploy/Caddyfile).
-  # goop.example.com is a placeholder until the domain is bought; it is also in github.callback_url.
-  public_url: https://goop.example.com/api
+  # The hostname is also in github.callback_url, and is TF_VAR_hostname in secrets/encrypted/terraform.env.
+  public_url: https://goop.studio/api
 e2b:
   api_url: https://api.e2b.app
   api_key: "{{ secrets['E2B_API_KEY'] }}"
@@ -25,7 +25,7 @@ github:
   client_id: "{{ secrets['GITHUB_APP_CLIENT_ID'] }}"
   client_secret: "{{ secrets['GITHUB_APP_CLIENT_SECRET'] }}"
   # production: our callback route as the browser reaches it. The GitHub App must list this exact URL.
-  callback_url: https://goop.example.com/api/connect/github/callback
+  callback_url: https://goop.studio/api/connect/github/callback
 connect:
   # Encrypts the tokens kept in the connections table: 32 random bytes in base64.
   encryption_key: "{{ secrets['CONNECT_ENCRYPTION_KEY'] }}"

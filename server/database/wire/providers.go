@@ -21,12 +21,12 @@ type Dependencies struct {
 
 func newSecrets() (secrets.Store, error) {
 	// shortcut: always the local secrets file, relative to database/; choose the secret-manager Store here when production has one.
-	return secrets.OpenFile("../../secrets/files/local.json")
+	return secrets.Open("../../secrets/files/local.json", secrets.Database)
 }
 
 // newDB opens the database; sql.Open does not connect, so commands that never query it work without one.
 func newDB(store secrets.Store) (*sql.DB, func(), error) {
-	url, err := store.Get("POSTGRES_URL")
+	url, err := store.Get(secrets.PostgresURL)
 	if err != nil {
 		return nil, nil, err
 	}

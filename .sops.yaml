@@ -1,15 +1,18 @@
 # Who can decrypt the files in secrets/encrypted (see secrets/README.md). Each key is an age
-# public key; its private half is in ~/.config/sops/age/keys.txt on the machine it names.
+# public key; its private half is in sops's keys.txt on the machine it names.
 # After changing a list: sops updatekeys <each file the rule covers>.
 keys:
-  - &qualan age1REPLACE_WITH_YOUR_PUBLIC_KEY
+  - &qualan age1danlmulf6x6ed33v5f9l72h5s24587t8krfnzyds5xlmqkjq7dyq5zpmys
   - &server age1REPLACE_WITH_THE_SERVERS_PUBLIC_KEY
+  # Its private half is the SOPS_AGE_KEY secret on GitHub's production environment, and nowhere else.
+  - &ci age15zygtesxwet3fqhsqj8zhu0kvuxfl48sj0tsxh46yuw8cmq78y7scyx2gy
 
 creation_rules:
   # What Terraform runs with: it can change every account, so the server cannot read it.
   - path_regex: ^secrets/encrypted/terraform\.env$
     age:
       - *qualan
+      - *ci
   # What Goop runs with in production.
   - path_regex: ^secrets/encrypted/
     age:

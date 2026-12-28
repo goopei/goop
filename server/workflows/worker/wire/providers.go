@@ -45,15 +45,15 @@ func newAPIClient(cfg config.Config) *client.Client {
 func newGitHub() (*githubapp.App, error) {
 	// shortcut: always the local secrets, relative to server/workflows/worker; choose the secret-manager Store
 	// (or sign with a KMS key, so the worker never holds it) when deployed.
-	store, err := secrets.OpenFile("../../../secrets/files/local.json")
+	store, err := secrets.Open("../../../secrets/files/local.json", secrets.Worker)
 	if err != nil {
 		return nil, err
 	}
-	clientID, err := store.Get("GITHUB_APP_CLIENT_ID")
+	clientID, err := store.Get(secrets.GitHubAppClientID)
 	if err != nil {
 		return nil, err
 	}
-	key, err := os.ReadFile("../../../secrets/files/github_app_private_key.pem")
+	key, err := store.File(secrets.GitHubAppPrivateKeyPEM)
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +62,7 @@ func newGitHub() (*githubapp.App, error) {
 
 func newConfig() (config.Config, error) {
 	// shortcut: always the local secrets file and paths relative to server/workflows/worker, as newGitHub.
-	store, err := secrets.OpenFile("../../../secrets/files/local.json")
+	store, err := secrets.Open("../../../secrets/files/local.json", secrets.Worker)
 	if err != nil {
 		return config.Config{}, err
 	}

@@ -24,7 +24,7 @@ Needs Terraform 1.17.3, the state bucket (`../terraform-state`), and a shell wit
 credentials (same place). In it, from the repo root:
 
 ```bash
-terraform -chdir=infra/cloudflare init -backend-config="bucket=$(terraform -chdir=infra/terraform-state output -raw bucket)"
+terraform -chdir=infra/cloudflare init -backend-config="bucket=$TF_STATE_BUCKET"
 terraform -chdir=infra/cloudflare apply
 ```
 
