@@ -14,9 +14,9 @@ variable "hostname" {
 }
 
 variable "access_emails" {
+  # Sensitive because the repo and its deploy logs are public: a plan must not print who they are.
   description = "The only people Cloudflare Access lets through to Goop."
   type        = set(string)
-  # The repo and its deploy logs are public: a plan must not print who they are.
   sensitive   = true
 
   validation {
