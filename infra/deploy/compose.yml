@@ -1,0 +1,95 @@
+# Goop in production: everything on one machine, reached only through the Cloudflare tunnel.
+# No service publishes a port, so nothing answers on the machine's own address. See README.md.
+#
+#   infra/deploy/deploy.sh
+#
+# Needs .env beside this file (see .env.example) and secrets/ beside it: local.json and
+# github_app_private_key.pem, as secrets/files/ holds them locally. deploy.sh decrypts all three.
+name: goop
+
+x-secrets: &secrets ./secrets:/goop/secrets/files:ro
+
+services:
+  # The only way in: an outbound connection to Cloudflare, which sends the hostname's requests to
+  # http://caddy:80 (set on the tunnel in the dashboard) after Access has let them through.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set it in infra/deploy/.env}
+    depends_on: [caddy]
+    restart: unless-stopped
+
+  # The built frontend, and /api to the API server.
+  caddy:
+    build:
+      context: ../..
+      dockerfile: infra/deploy/caddy.Dockerfile
+    depends_on: [api]
+    restart: unless-stopped
+
+  api:
+    build: &api-build
+      context: ../..
+      dockerfile: server/api-server/deploy/image.Dockerfile
+    volumes:
+      - ../../server/api-server/deploy/config.production.yml:/goop/server/api-server/deploy/config.yml:ro
+      - *secrets
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      temporal: { condition: service_started }
+    restart: unless-stopped
+
+  # Applies pending migrations, then exits; the API server starts after it.
+  migrate:
+    build: *api-build
+    working_dir: /goop/server/database
+    entrypoint: ["./migrate", "up"]
+    volumes:
+      - *secrets
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: server/workflows/deploy/publish/image.Dockerfile
+      args:
+        SANDBOXD_VERSION: ${SANDBOXD_VERSION:?set it in infra/deploy/.env}
+        ACPD_VERSION: ${ACPD_VERSION:?set it in infra/deploy/.env}
+    volumes:
+      - ../../server/workflows/deploy/config.production.yml:/goop/server/workflows/deploy/config.yml:ro
+      - *secrets
+    depends_on: [temporal, api]
+    restart: unless-stopped
+
+  # shortcut: on this machine's disk with no backups; move to RDS by changing POSTGRES_URL once the
+  # data matters.
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: goop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in infra/deploy/.env}
+      POSTGRES_DB: goop
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-U", "goop"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  # shortcut: Temporal's dev server, as locally, but keeping its state in a file so workflows
+  # survive restarts. One process, no failover; move to Temporal Cloud or a real cluster when
+  # losing a workflow would matter.
+  temporal:
+    image: temporalio/temporal:1.10.1
+    command: server start-dev --ip 0.0.0.0 --db-filename /home/temporal/temporal.db
+    volumes:
+      # The image's user owns its home, and a new volume takes that ownership; it could not write elsewhere.
+      - temporal:/home/temporal
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  temporal:

@@ -1,0 +1,33 @@
+api:
+  # The API as browsers reach it. shortcut: the API directly, so links work without the frontend
+  # running; use the frontend's /api proxy (like github.callback_url) once links need its cookies.
+  public_url: http://localhost:8080
+e2b:
+  api_url: https://api.e2b.app
+  api_key: "{{ secrets['E2B_API_KEY'] }}"
+  sandbox_domain: e2b.app
+sandboxes:
+  # How long a stopped sandbox, resumed because someone opened its editor or terminal link, runs
+  # waiting for them to connect; from then on the worker keeps it running while it is in use.
+  # Keep it at the worker's keepalive.extension (server/workflows/deploy/config.yml).
+  resume_timeout: 5m
+postgres:
+  # Connection URL, e.g. postgres://user:password@host:5432/dbname
+  url: "{{ secrets['POSTGRES_URL'] }}"
+temporal:
+  # The local dev server, which `make -C server/workflows/deploy temporal` starts.
+  address: localhost:7233
+github:
+  url: https://github.com
+  api_url: https://api.github.com
+  client_id: "{{ secrets['GITHUB_APP_CLIENT_ID'] }}"
+  client_secret: "{{ secrets['GITHUB_APP_CLIENT_SECRET'] }}"
+  # Our callback route as the browser reaches it, through the frontend's /api proxy so that
+  # sign-in stays on the frontend's origin. The GitHub App must list this exact URL.
+  callback_url: http://localhost:5173/api/connect/github/callback
+connect:
+  # Encrypts the tokens kept in the connections table: 32 random bytes in base64.
+  encryption_key: "{{ secrets['CONNECT_ENCRYPTION_KEY'] }}"
+dev:
+  # Mounts POST /dev/sql for the frontend's /sql.html. It runs any SQL: local only.
+  sql_console: true

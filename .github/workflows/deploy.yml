@@ -25,7 +25,7 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
-      # What cloudflare/terraform.tfvars holds on a laptop.
+      # What infra/cloudflare/terraform.tfvars holds on a laptop.
       TF_VAR_zone: ${{ vars.TF_VAR_ZONE }}
       TF_VAR_hostname: ${{ vars.TF_VAR_HOSTNAME }}
       TF_VAR_access_emails: ${{ secrets.TF_VAR_ACCESS_EMAILS }}
@@ -38,7 +38,7 @@ jobs:
       # terraform-state is not here: it keeps its state on a laptop and is applied once by hand.
       - run: |
           set -eu
-          for stack in lightsail cloudflare; do
+          for stack in infra/lightsail infra/cloudflare; do
             terraform -chdir=$stack init -input=false -backend-config="bucket=$TF_STATE_BUCKET"
             terraform -chdir=$stack plan -input=false -out=tfplan
             terraform -chdir=$stack apply -input=false tfplan
