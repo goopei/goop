@@ -1,19 +1,12 @@
 import type { CSSProperties } from "react";
 
 // All visual timing lives here, in milliseconds. CSS and JavaScript share these values.
-// Simulated response timing lives in the local preview content.
 export const motion = {
   composerEntrance: 300,
   breadcrumbEntrance: 280,
   wingEntrance: 1500,
   wingIdle: 6000,
   layoutTransition: 700,
-  canvasEntrance: 500,
-  canvasEntranceDelay: 120,
-  answerEntrance: 420,
-  handoffExit: 240,
-  handoffPrompt: 520,
-  handoffAnswer: 560,
   statusPulse: 1200,
   surfaceTransition: 200,
   controlTransition: 160,
@@ -31,12 +24,6 @@ export const motionStyles: CSSProperties & Record<`--${string}`, string> = {
   "--breadcrumb-entrance-duration": `${motion.breadcrumbEntrance}ms`,
   "--composer-entrance-duration": `${motion.composerEntrance}ms`,
   "--wing-entrance-duration": `${motion.wingEntrance}ms`,
-  "--canvas-entrance-duration": `${motion.canvasEntrance}ms`,
-  "--canvas-entrance-delay": `${motion.canvasEntranceDelay}ms`,
-  "--handoff-exit-duration": `${motion.handoffExit}ms`,
-  "--handoff-prompt-duration": `${motion.handoffPrompt}ms`,
-  "--handoff-answer-duration": `${motion.handoffAnswer}ms`,
-  "--answer-entrance-duration": `${motion.answerEntrance}ms`,
   "--status-pulse-duration": `${motion.statusPulse}ms`,
   "--surface-transition-duration": `${motion.surfaceTransition}ms`,
   "--control-transition-duration": `${motion.controlTransition}ms`,

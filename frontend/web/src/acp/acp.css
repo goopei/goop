@@ -1,0 +1,28 @@
+/* Layout and buttons come from the sandbox page's styles. */
+.acp-page {
+  height: auto;
+  min-height: 100dvh;
+}
+.acp-connect {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.acp-connect label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  color: var(--muted-text);
+  font-size: 13px;
+}
+.acp-connect input {
+  padding: 10px 14px;
+  border: 1px solid var(--sandbox-line);
+  border-radius: 8px;
+  background: var(--glass);
+  color: var(--text);
+  font-family: var(--sandbox-mono);
+  font-size: 13px;
+}

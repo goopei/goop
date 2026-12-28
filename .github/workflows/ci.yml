@@ -1,0 +1,71 @@
+name: ci
+
+# merge_group is what makes the merge queue run these checks.
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  component:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: acpd, dockerfile: acpd/deploy/ci/Dockerfile, script: acpd/deploy/ci/ci.sh }
+          - { name: api-server, dockerfile: api-server/deploy/ci.Dockerfile, script: api-server/deploy/ci.sh }
+          - { name: database, dockerfile: database/deploy/ci/Dockerfile, script: database/deploy/ci/ci.sh }
+          - { name: e2b, dockerfile: e2b/deploy/ci/Dockerfile, script: e2b/deploy/ci/ci.sh }
+          - { name: sandboxd, dockerfile: sandboxd/deploy/ci/Dockerfile, script: sandboxd/deploy/ci/ci.sh }
+          - { name: workflows, dockerfile: workflows/deploy/ci/Dockerfile, script: workflows/deploy/ci/ci.sh }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ci -f ${{ matrix.dockerfile }} "$(dirname ${{ matrix.dockerfile }})"
+      # The whole repo is mounted: projects reach into each other (sandboxd/client reads acpd,
+      # api-server tests ../secrets). buildvcs is off because git refuses a checkout owned by
+      # another user, which the mounted one is.
+      - run: docker run --rm -v "$PWD:/src" -w /src -e GOFLAGS=-buildvcs=false ci sh ${{ matrix.script }}
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+      - run: |
+          for stack in terraform-state lightsail cloudflare; do
+            terraform -chdir=$stack fmt -check -recursive
+            terraform -chdir=$stack init -backend=false -input=false
+            terraform -chdir=$stack validate
+          done
+
+  # The one check the ruleset on main requires, so adding a job above never means editing it.
+  ci:
+    if: always()
+    needs: [component, web, terraform]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ join(needs.*.result, ' ') }}" = "success success success"

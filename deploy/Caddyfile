@@ -1,0 +1,17 @@
+# Plain HTTP inside compose's network: Cloudflare's tunnel is the only way in, and it ends TLS.
+{
+	auto_https off
+}
+
+:80 {
+	# The API server, with the prefix stripped, as vite.config.ts's proxy does in development.
+	handle_path /api/* {
+		reverse_proxy api:8080
+	}
+	# The built frontend; unknown paths get the app, which routes them itself.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

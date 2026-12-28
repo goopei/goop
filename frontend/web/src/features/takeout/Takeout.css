@@ -1,0 +1,80 @@
+.takeout {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 32px;
+}
+.takeout header p {
+  margin: 0 0 4px;
+  color: var(--muted-text);
+  font-size: 13px;
+}
+.takeout h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.takeout-moods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.takeout-moods button {
+  height: 96px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.takeout-moods button:hover {
+  background: var(--tile);
+}
+.takeout-moods button[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--tile);
+}
+.takeout footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--divider);
+}
+.takeout dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 0;
+}
+.takeout dt {
+  color: var(--muted-text);
+  font-size: 12px;
+}
+.takeout dd {
+  margin: 0;
+  font-weight: 500;
+}
+.takeout-find {
+  height: 44px;
+  margin-left: auto;
+  padding: 0 20px;
+  border: none;
+  border-radius: 8px;
+  background: var(--send-background);
+  color: var(--send-text);
+  font-weight: 500;
+  cursor: pointer;
+}
+.takeout-find:hover {
+  background: var(--send-hover);
+}
+.takeout button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

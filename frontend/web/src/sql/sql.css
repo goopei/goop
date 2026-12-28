@@ -1,0 +1,45 @@
+/* Layout, buttons and the result box come from the sandbox page's styles. */
+.sql-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.sql-form textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--sandbox-line);
+  border-radius: 8px;
+  background: var(--glass);
+  color: var(--text);
+  font-family: var(--sandbox-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.sql-result {
+  white-space: pre;
+}
+
+.sql-result table {
+  border-collapse: collapse;
+}
+
+.sql-result th,
+.sql-result td {
+  padding: 4px 16px 4px 0;
+  border-bottom: 1px solid var(--sandbox-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sql-result th {
+  font-weight: 700;
+}
+
+.sql-null {
+  color: var(--muted-text);
+  font-style: italic;
+}

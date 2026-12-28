@@ -1,0 +1,25 @@
+# LiteLLM's settings (https://docs.litellm.ai/docs/proxy/configs). Secrets come from the environment.
+model_list:
+  # Every Claude model, under the name agents ask for it by, so a new model needs no change here.
+  - model_name: "claude-*"
+    litellm_params:
+      model: "anthropic/claude-*"
+      api_key: os.environ/ANTHROPIC_API_KEY
+  # The same for OpenAI's models.
+  - model_name: "gpt-*"
+    litellm_params:
+      model: "openai/gpt-*"
+      api_key: os.environ/OPENAI_API_KEY
+  # Claude Haiku 4.5 on Amazon Bedrock. An exact name wins over "claude-*" above. Bedrock only takes
+  # this model through an inference profile ("global." may run it in any region).
+  - model_name: "claude-haiku-4-5"
+    litellm_params:
+      model: "bedrock/global.anthropic.claude-haiku-4-5-20251001-v1:0"
+      aws_access_key_id: os.environ/AWS_ACCESS_KEY_ID
+      aws_secret_access_key: os.environ/AWS_SECRET_ACCESS_KEY
+      aws_region_name: os.environ/AWS_REGION
+general_settings:
+  # The one key that may call the gateway: the API server's. Must start with sk-.
+  # shortcut: no database, so no per-sandbox keys, budgets or spend records; give it a PostgreSQL
+  # database of its own (DATABASE_URL) when spend needs tracking.
+  master_key: os.environ/LITELLM_MASTER_KEY

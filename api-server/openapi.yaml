@@ -1,0 +1,654 @@
+components:
+  schemas:
+    Agent:
+      additionalProperties: false
+      properties:
+        dir:
+          pattern: ^/
+          type: string
+        url:
+          format: uri
+          pattern: ^wss?://
+          type: string
+      required:
+        - url
+        - dir
+      type: object
+    ConnectionGetResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ConnectionGetResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        account:
+          type: string
+        service:
+          type: string
+      required:
+        - service
+        - account
+      type: object
+    ErrorDetail:
+      additionalProperties: false
+      properties:
+        location:
+          description: Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id'
+          type: string
+        message:
+          description: Error message text
+          type: string
+        value:
+          description: The value at the given location
+      type: object
+    ErrorModel:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ErrorModel.json
+          format: uri
+          readOnly: true
+          type: string
+        detail:
+          description: A human-readable explanation specific to this occurrence of the problem.
+          examples:
+            - Property foo is required but is missing.
+          type: string
+        errors:
+          description: Optional list of individual error details
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+          type:
+            - array
+            - "null"
+        instance:
+          description: A URI reference that identifies the specific occurrence of the problem.
+          examples:
+            - https://example.com/error-log/abc123
+          format: uri
+          type: string
+        status:
+          description: HTTP status code
+          examples:
+            - 400
+          format: int64
+          type: integer
+        title:
+          description: A short, human-readable summary of the problem type. This value should not change between occurrences of the error.
+          examples:
+            - Bad Request
+          type: string
+        type:
+          default: about:blank
+          description: A URI reference to human-readable documentation for the error.
+          examples:
+            - https://example.com/errors/example
+          format: uri
+          type: string
+      type: object
+    RepoListResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/RepoListResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        repos:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+      required:
+        - repos
+      type: object
+    SandboxAgentResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/SandboxAgentResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        dir:
+          type: string
+        url:
+          format: uri
+          type: string
+      required:
+        - url
+        - dir
+      type: object
+    SandboxCreateRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/SandboxCreateRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        ref:
+          type: string
+        repo:
+          type: string
+      required:
+        - repo
+      type: object
+    SandboxGetResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/SandboxGetResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        agent_url:
+          format: uri
+          type: string
+        id:
+          type: string
+        message:
+          type: string
+        ref:
+          type: string
+        repo:
+          type: string
+        terminal_url:
+          format: uri
+          type: string
+        vscode_url:
+          format: uri
+          type: string
+      required:
+        - id
+        - vscode_url
+        - terminal_url
+        - agent_url
+      type: object
+    SandboxStatus:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/SandboxStatus.json
+          format: uri
+          readOnly: true
+          type: string
+        agent:
+          $ref: "#/components/schemas/Agent"
+        e2b_sandbox_id:
+          type: string
+        message:
+          type: string
+        phase:
+          enum:
+            - starting
+            - ready
+            - failed
+          type: string
+        terminal:
+          $ref: "#/components/schemas/Terminal"
+        vscode:
+          $ref: "#/components/schemas/VSCode"
+      required:
+        - phase
+      type: object
+    SandboxTerminalResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/SandboxTerminalResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        url:
+          format: uri
+          type: string
+      required:
+        - url
+      type: object
+    Terminal:
+      additionalProperties: false
+      properties:
+        url:
+          format: uri
+          pattern: ^wss?://
+          type: string
+      required:
+        - url
+      type: object
+    ThreadCreateRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ThreadCreateRequest.json
+          format: uri
+          readOnly: true
+          type: string
+        inputs:
+          additionalProperties: {}
+          type: object
+        kind:
+          minLength: 1
+          type: string
+      required:
+        - kind
+        - inputs
+      type: object
+    ThreadGetResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ThreadGetResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        data:
+          additionalProperties: {}
+          type: object
+        id:
+          type: string
+        kind:
+          type: string
+        title:
+          type: string
+      required:
+        - id
+        - kind
+        - title
+        - data
+        - created_at
+      type: object
+    ThreadListResponse:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ThreadListResponse.json
+          format: uri
+          readOnly: true
+          type: string
+        threads:
+          items:
+            $ref: "#/components/schemas/ThreadGetResponse"
+          type:
+            - array
+            - "null"
+      required:
+        - threads
+      type: object
+    VSCode:
+      additionalProperties: false
+      properties:
+        url:
+          format: uri
+          pattern: ^https?://
+          type: string
+      required:
+        - url
+      type: object
+info:
+  title: Goop API
+  version: 0.1.0
+openapi: 3.1.0
+paths:
+  /connect/{service}:
+    get:
+      operationId: get-connection
+      parameters:
+        - in: path
+          name: service
+          required: true
+          schema:
+            type: string
+        - in: cookie
+          name: goop_session
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectionGetResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - connect
+  /connect/{service}/callback:
+    get:
+      operationId: finish-connection
+      parameters:
+        - in: path
+          name: service
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: code
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: state
+          schema:
+            type: string
+        - in: cookie
+          name: goop_connect_state
+          schema:
+            type: string
+        - in: cookie
+          name: goop_session
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Found
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - connect
+  /connect/{service}/start:
+    get:
+      operationId: start-connection
+      parameters:
+        - in: path
+          name: service
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: return_to
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Found
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - connect
+  /repos:
+    get:
+      operationId: list-repos
+      parameters:
+        - in: cookie
+          name: goop_session
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RepoListResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+  /sandboxes:
+    post:
+      operationId: create-sandbox
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SandboxCreateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SandboxGetResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+  /sandboxes/{id}:
+    get:
+      operationId: get-sandbox
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SandboxGetResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+  /sandboxes/{id}/agent:
+    get:
+      operationId: open-sandbox-agent
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SandboxAgentResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+  /sandboxes/{id}/status:
+    put:
+      operationId: set-sandbox-status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SandboxStatus"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+  /sandboxes/{id}/terminal:
+    get:
+      operationId: open-sandbox-terminal
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SandboxTerminalResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+  /sandboxes/{id}/vscode:
+    get:
+      operationId: open-sandbox-vscode
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                contentEncoding: base64
+                type: string
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+            Location:
+              schema:
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+  /threads:
+    get:
+      operationId: list-threads
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreadListResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+    post:
+      operationId: create-thread
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThreadCreateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreadGetResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+  /threads/{id}:
+    get:
+      operationId: get-thread
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreadGetResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
