@@ -68,8 +68,10 @@ its commands.
   no secrets. The ruleset on `main` requires its one `ci` check.
 - **Merging** goes through GitHub's merge queue, which runs the same checks on the pull request
   as it will land.
-- **After a merge**, [deploy.yml](.github/workflows/deploy.yml) plans and applies `infra/lightsail/`
-  then `infra/cloudflare/`. Its credentials live on the `production` environment in GitHub, which only
+- **After a merge**, [deploy.yml](.github/workflows/deploy.yml) deploys the projects changed since the last successful deploy.
+  [.github/projects](.github/projects) lists each project with the paths that deploy it; running the
+  workflow by hand deploys them all. Today the projects are `infra/lightsail/` and `infra/cloudflare/`,
+  planned and applied in that order. Its credentials live on the `production` environment in GitHub, which only
   `main` can use: secrets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `CLOUDFLARE_API_TOKEN` and
   `TF_VAR_ACCESS_EMAILS` (a JSON list), and variables `TF_STATE_BUCKET`, `TF_VAR_ZONE` and
   `TF_VAR_HOSTNAME`. So after the first setup above, steps 5 and 7 happen on merge.
