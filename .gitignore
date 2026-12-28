@@ -33,6 +33,7 @@ dist/
 
 # Production secrets as infra/deploy/deploy.sh decrypts them on the server
 /infra/deploy/secrets/
+/infra/deploy/.deployed
 
 # Who may sign in, and other values of ours (infra/cloudflare/terraform.tfvars.example)
 *.tfvars

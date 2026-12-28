@@ -18,6 +18,7 @@ bypassed by its address. Sandboxes are on E2B and are **not** behind Access.
   mounted over `config.yml`. A test in each project checks the copy.
 - `Caddyfile`, `caddy.Dockerfile`: the web image.
 - `deploy.sh`: a deploy, on the server: decrypts the secrets, then builds and starts everything.
+- `poll.sh`: runs `deploy.sh` when `main` has moved; the timer `deploy.sh` installs runs it.
 - `.env.example`: what `.env` needs. `.env` and `secrets/` (both ignored by git) are what
   `deploy.sh` decrypts from `../../secrets/encrypted/`.
 
@@ -28,15 +29,21 @@ is its last step, on the server (Lightsail console → Connect using SSH):
 
 ```bash
 git clone <the repo> goop && cd goop
-docker login ghcr.io
 infra/deploy/deploy.sh
 ```
 
 ## Later deploys
 
-```bash
-git pull && infra/deploy/deploy.sh
-```
+Nothing to do: merging to `main` deploys. Nothing can reach the server from outside, so it asks:
+`deploy.sh` installs a systemd timer, `goop-deploy`, that runs `poll.sh` every 5 minutes, and
+`poll.sh` pulls `main` and runs `deploy.sh` when `main` has moved since the last deploy that worked.
 
-It decrypts the secrets again, so a changed secret is deployed like any other commit. Migrations
-run before the API server starts. `docker compose -f infra/deploy/compose.yml logs -f api worker` follows the logs.
+Each deploy decrypts the secrets again, so a changed secret is deployed like any other commit, and
+logs in to ghcr.io with `GHCR_USERNAME` and `GHCR_TOKEN` from them. Migrations run before the API
+server starts. On the server:
+
+```bash
+journalctl -u goop-deploy -f                                    # the deploys
+docker compose -f infra/deploy/compose.yml logs -f api worker   # the app
+infra/deploy/deploy.sh                                          # deploy now, without waiting
+```

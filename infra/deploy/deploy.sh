@@ -1,8 +1,9 @@
 #!/bin/sh
 # Deploys what is checked out, on the server: decrypts production's secrets (../../secrets/README.md)
-# into the files compose.yml reads, then builds and starts everything.
+# into the files compose.yml reads, then builds and starts everything. Run by hand once; it installs
+# a timer that runs poll.sh, which runs this again whenever main has moved.
 #
-#   git pull && infra/deploy/deploy.sh
+#   infra/deploy/deploy.sh
 #
 # Needs sops, and this server's age key in ~/.config/sops/age/keys.txt.
 set -eu
@@ -17,4 +18,37 @@ for f in production.json:local.json github_app_private_key.pem:github_app_privat
 	sops decrypt "$enc/${f%%:*}" | sudo install -o 65532 -g 65532 -m 400 /dev/stdin "secrets/${f##*:}"
 done
 
+# The worker image copies the sandboxd and acpd images, which are private.
+sops decrypt --extract '["GHCR_TOKEN"]' "$enc/production.json" |
+	docker login ghcr.io -u "$(sops decrypt --extract '["GHCR_USERNAME"]' "$enc/production.json")" --password-stdin >/dev/null
+
 docker compose up -d --build
+# What poll.sh compares main with: written only once everything above has worked.
+git rev-parse HEAD > .deployed
+
+# From now on main deploys itself: nothing reaches this server from outside, so it asks.
+# shortcut: a deploy that fails is tried again every 5 minutes until main is fixed; see
+# `journalctl -u goop-deploy`. Add an alert when someone other than the person merging should know.
+repo=$(cd ../.. && pwd)
+sudo tee /etc/systemd/system/goop-deploy.service >/dev/null <<UNIT
+[Unit]
+Description=Deploy Goop when main has moved
+
+[Service]
+Type=oneshot
+User=$(id -un)
+ExecStart=$repo/infra/deploy/poll.sh
+UNIT
+sudo tee /etc/systemd/system/goop-deploy.timer >/dev/null <<UNIT
+[Unit]
+Description=Check main for a Goop deploy
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl enable -q --now goop-deploy.timer
