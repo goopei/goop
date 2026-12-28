@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  # To find the last successful run of this workflow.
+  actions: read
 
 # One apply at a time, and never cancel one halfway.
 concurrency:
@@ -14,7 +16,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Which projects (.github/projects) changed since the last deploy: the commit of this workflow's
+  # last successful run, so what a failed or superseded run left undeployed is picked up by the next.
+  # A manual run, or there being no successful run yet, names them all.
+  affected:
+    runs-on: ubuntu-latest
+    outputs:
+      projects: ${{ steps.affected.outputs.projects }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The whole history, so the last deploy's commit is there to compare with.
+          fetch-depth: 0
+      - id: affected
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          base=
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            base=$(gh run list --workflow deploy.yml --branch main --status success --limit 1 \
+              --json headSha --jq '.[0].headSha // empty')
+          fi
+          echo "last deploy: ${base:-none}"
+          projects=$(.github/affected.sh "$base")
+          echo "projects=$(printf '%s' "$projects" | jq -Rsc 'split("\n")')" | tee -a "$GITHUB_OUTPUT"
+
   terraform:
+    needs: affected
+    if: contains(fromJSON(needs.affected.outputs.projects), 'lightsail') || contains(fromJSON(needs.affected.outputs.projects), 'cloudflare')
     runs-on: ubuntu-latest
     # The environment only deploys from main, so a pull request cannot read these secrets.
     environment: production
@@ -23,6 +53,7 @@ jobs:
       # where everything else Terraform runs with lives (secrets/README.md).
       SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
       TF_IN_AUTOMATION: "1"
+      PROJECTS: ${{ needs.affected.outputs.projects }}
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
@@ -41,7 +72,9 @@ jobs:
           sops exec-env secrets/encrypted/terraform.env '
             set -eu
             infra/terraform-state/create.sh
-            for stack in infra/lightsail infra/cloudflare; do
+            for project in lightsail cloudflare; do
+              case $PROJECTS in *"\"$project\""*) ;; *) continue ;; esac
+              stack=infra/$project
               terraform -chdir=$stack init -input=false -backend-config="bucket=$TF_STATE_BUCKET"
               terraform -chdir=$stack plan -input=false -out=tfplan
               terraform -chdir=$stack apply -input=false tfplan

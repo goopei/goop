@@ -70,10 +70,12 @@ its commands.
   no secrets. The ruleset on `main` requires its one `ci` check.
 - **Merging** goes through GitHub's merge queue, which runs the same checks on the pull request
   as it will land.
-- **After a merge**, [deploy.yml](.github/workflows/deploy.yml) plans and applies `infra/lightsail/`
-  then `infra/cloudflare/`. Everything it runs with is in `secrets/encrypted/terraform.env`; GitHub
+- **After a merge**, [deploy.yml](.github/workflows/deploy.yml) deploys the projects changed since the last successful deploy.
+  [.github/projects](.github/projects) lists each project with the paths that deploy it; running the
+  workflow by hand deploys them all. Today the projects are `infra/lightsail/` and `infra/cloudflare/`,
+  planned and applied in that order. Everything it runs with is in `secrets/encrypted/terraform.env`; GitHub
   holds only the key that decrypts it, the secret `SOPS_AGE_KEY` on the `production` environment,
-  which only `main` can use. Every merge applies them again.
+  which only `main` can use.
 
 Still by hand: publishing images and E2B templates, and `infra/deploy/deploy.sh`
 on the server.
