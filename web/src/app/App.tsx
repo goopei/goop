@@ -8,12 +8,13 @@ import { greeting } from "../features/apps/greeting";
 import Takeout from "../features/takeout/Takeout";
 import Terminal from "../features/terminal/Terminal";
 import RepoIcon from "../features/threads/RepoIcon";
-import StartComposer from "../features/threads/StartComposer";
+import StartComposer, { SIGN_IN } from "../features/threads/StartComposer";
 import ThreadList from "../features/threads/ThreadList";
 import ThreadView, {
   threadRepo,
   useThread,
 } from "../features/threads/ThreadView";
+import { api } from "../api/client";
 import { motionStyles } from "../styles/motion";
 import ThemeToggle from "./theme/ThemeToggle";
 import useTheme from "./theme/useTheme";
@@ -45,6 +46,17 @@ export default function App() {
   const [threadWorking, setThreadWorking] = useState(false);
   const [waiting, setWaiting] = useState<readonly DecisionId[]>(DECISIONS);
   const composerRef = useRef<HTMLDivElement>(null);
+  // undefined until known, and when the check itself failed: only a plain "no" offers sign-in.
+  const [connected, setConnected] = useState<boolean>();
+  useEffect(() => {
+    api
+      .GET("/connect/{service}", { params: { path: { service: "github" } } })
+      .then(({ data, response }) => {
+        if (data) setConnected(true);
+        else if (response.status === 404) setConnected(false);
+      })
+      .catch(() => {});
+  }, []);
 
   const view = threadId ? "thread" : (unfolded ?? "home");
   // shortcut: with canned apps the build is always running, derive from real app state later.
@@ -129,6 +141,11 @@ export default function App() {
           </button>
         )}
         <ThemeToggle theme={theme} onToggle={toggleTheme} />
+        {connected === false && (
+          <a className="app-fold" href={SIGN_IN}>
+            Sign in
+          </a>
+        )}
       </header>
       {view === "home" && (
         <div className="home-introduction">
@@ -161,7 +178,11 @@ export default function App() {
         className="chat-composer-container"
         hidden={view !== "home"}
       >
-        <StartComposer onPrompt={unfoldFor} onStarted={openThread} />
+        <StartComposer
+          connected={connected}
+          onPrompt={unfoldFor}
+          onStarted={openThread}
+        />
       </div>
       {view === "terminal" && (
         <div className="unfold-card">
