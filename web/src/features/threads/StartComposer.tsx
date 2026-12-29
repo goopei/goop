@@ -5,17 +5,27 @@ import RepoPicker from "./RepoPicker";
 import "./threads.css";
 
 type StartComposerProps = {
+  // Whether GitHub is connected; undefined while that is not known.
+  connected: boolean | undefined;
   // Returns true when the prompt was handled elsewhere and nothing should start.
   onPrompt?: (text: string) => boolean;
   onStarted: (threadId: string) => void;
 };
 
 const REMEMBERED = "goop.repo";
+// What was typed before signing in, so it is still there after the trip to GitHub.
+const DRAFT = "goop.draft";
+export const SIGN_IN = "/api/connect/github/start?return_to=/";
 
 // The home composer: a prompt and the repo it is about start a thread.
-export default function StartComposer({ onPrompt, onStarted }: StartComposerProps) {
+export default function StartComposer({
+  connected,
+  onPrompt,
+  onStarted,
+}: StartComposerProps) {
   const [repo, setRepo] = useState(() => localStorage.getItem(REMEMBERED) ?? "");
   const [problem, setProblem] = useState("");
+  const [asking, setAsking] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   function choose(next: string) {
@@ -29,6 +39,11 @@ export default function StartComposer({ onPrompt, onStarted }: StartComposerProp
   async function start(text: string) {
     if (!text) return false;
     if (onPrompt?.(text)) return true;
+    if (connected === false) {
+      sessionStorage.setItem(DRAFT, text);
+      setAsking(true);
+      return false;
+    }
     if (!repo) {
       setProblem("Pick a repo first.");
       return false;
@@ -40,7 +55,10 @@ export default function StartComposer({ onPrompt, onStarted }: StartComposerProp
         body: { kind: "investigate", inputs: { repo, prompt: text } },
       })
       .catch(() => null);
-    if (created?.data) onStarted(created.data.id);
+    if (created?.data) {
+      sessionStorage.removeItem(DRAFT);
+      onStarted(created.data.id);
+    }
     else setProblem("That did not work. Try again.");
     return Boolean(created?.data);
   }
@@ -50,7 +68,23 @@ export default function StartComposer({ onPrompt, onStarted }: StartComposerProp
       <ChatComposer
         animatePlaceholder={false}
         placeholder="Describe a change, or ask about the code"
-        leading={<RepoPicker repo={repo} onChange={choose} />}
+        initialMessage={sessionStorage.getItem(DRAFT) ?? ""}
+        leading={
+          // Signed out the composer is bare until a prompt is sent; a returning browser keeps its chip while the check runs.
+          connected === false ? (
+            asking && (
+              <div className="sign-in-ask">
+                <p>
+                  <strong>Sign in to start this.</strong> goop needs GitHub to
+                  read the repo and open a pull request.
+                </p>
+                <a href={SIGN_IN}>Continue with GitHub</a>
+              </div>
+            )
+          ) : (
+            (connected || repo) && <RepoPicker repo={repo} onChange={choose} />
+          )
+        }
         // shortcut: attached files are dropped, send them once threads take files.
         onSubmit={({ text }) => start(text)}
       />

@@ -14,6 +14,7 @@ type ChatComposerProps = {
   home?: boolean;
   animatePlaceholder: boolean;
   placeholder?: string;
+  initialMessage?: string;
   // Shown at the start of a bar under the text, which the actions then move down to.
   leading?: ReactNode;
   busy?: boolean;
@@ -28,13 +29,14 @@ export default function ChatComposer({
   // home = false, // Restore with the homepage suggestions below.
   animatePlaceholder,
   placeholder,
+  initialMessage = "",
   leading,
   busy = false,
   disabled = false,
   onStop,
   onSubmit,
 }: ChatComposerProps) {
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(initialMessage);
   const hasMessage = message.length > 0;
   const textareaRef = useComposerTextarea(message, animatePlaceholder);
   const [files, setFiles] = useState<File[]>([]);
