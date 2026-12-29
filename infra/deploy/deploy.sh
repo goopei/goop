@@ -1,6 +1,6 @@
 #!/bin/sh
 # Deploys what is checked out, on the server: decrypts production's secrets (../../secrets/README.md)
-# into the files compose.yml reads, then builds and starts everything. Run by hand once; it installs
+# into the files compose.yml reads, then pulls this commit's images and starts everything. Run by hand once; it installs
 # a timer that runs poll.sh, which runs this again whenever main has moved.
 #
 #   infra/deploy/deploy.sh
@@ -18,11 +18,18 @@ for f in production.json:local.json github_app_private_key.pem:github_app_privat
 	sops decrypt "$enc/${f%%:*}" | sudo install -o 65532 -g 65532 -m 400 /dev/stdin "secrets/${f##*:}"
 done
 
-# The worker image copies the sandboxd and acpd images, which are private.
+# The images are private.
 sops decrypt --extract '["GHCR_TOKEN"]' "$enc/production.json" |
 	docker login ghcr.io -u "$(sops decrypt --extract '["GHCR_USERNAME"]' "$enc/production.json")" --password-stdin >/dev/null
 
-docker compose up -d --build
+# The images .github/workflows/deploy.yml pushed for this commit. Until it has, the pull fails,
+# nothing running is touched, and the timer tries again.
+# In .env, so compose commands run by hand (logs, ps) find it too.
+echo "TAG=$(git rev-parse HEAD)" >> .env
+docker compose pull -q caddy api worker
+docker compose up -d
+# Every deploy brings new images; drop the ones nothing runs any more.
+docker image prune -af >/dev/null
 # What poll.sh compares main with: written only once everything above has worked.
 git rev-parse HEAD > .deployed
 

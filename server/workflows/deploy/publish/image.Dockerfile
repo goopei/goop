@@ -7,8 +7,8 @@
 # mount them at /goop/secrets/files.
 ARG SANDBOXD_VERSION
 ARG ACPD_VERSION
-FROM ghcr.io/qualanwoodard/sandboxd:${SANDBOXD_VERSION} AS sandboxd
-FROM ghcr.io/qualanwoodard/acpd:${ACPD_VERSION} AS acpd
+FROM ghcr.io/goopei/sandboxd:${SANDBOXD_VERSION} AS sandboxd
+FROM ghcr.io/goopei/acpd:${ACPD_VERSION} AS acpd
 
 # Cross-compiled on the build machine's platform, so building on arm64 needs no emulation.
 FROM --platform=$BUILDPLATFORM golang:1.27 AS build

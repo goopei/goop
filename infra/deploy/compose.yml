@@ -3,6 +3,9 @@
 #
 #   infra/deploy/deploy.sh
 #
+# Builds nothing: every image is what .github/workflows/deploy.yml pushed for the commit $TAG,
+# which deploy.sh sets to the commit checked out.
+#
 # Needs .env beside this file (see .env.example) and secrets/ beside it: local.json and
 # github_app_private_key.pem, as secrets/files/ holds them locally. deploy.sh decrypts all three.
 name: goop
@@ -22,16 +25,12 @@ services:
 
   # The built frontend, and /api to the API server.
   caddy:
-    build:
-      context: ../..
-      dockerfile: infra/deploy/caddy.Dockerfile
+    image: ghcr.io/goopei/web:${TAG:?deploy.sh sets it}
     depends_on: [api]
     restart: unless-stopped
 
   api:
-    build: &api-build
-      context: ../..
-      dockerfile: server/api-server/deploy/image.Dockerfile
+    image: &api-image ghcr.io/goopei/api:${TAG:?deploy.sh sets it}
     volumes:
       - ../../server/api-server/deploy/config.production.yml:/goop/server/api-server/deploy/config.yml:ro
       - *secrets
@@ -42,7 +41,7 @@ services:
 
   # Applies pending migrations, then exits; the API server starts after it.
   migrate:
-    build: *api-build
+    image: *api-image
     working_dir: /goop/server/database
     entrypoint: ["./migrate", "up"]
     volumes:
@@ -51,12 +50,7 @@ services:
       postgres: { condition: service_healthy }
 
   worker:
-    build:
-      context: ../..
-      dockerfile: server/workflows/deploy/publish/image.Dockerfile
-      args:
-        SANDBOXD_VERSION: ${SANDBOXD_VERSION:?set it in infra/deploy/.env}
-        ACPD_VERSION: ${ACPD_VERSION:?set it in infra/deploy/.env}
+    image: ghcr.io/goopei/worker:${TAG:?deploy.sh sets it}
     volumes:
       - ../../server/workflows/deploy/config.production.yml:/goop/server/workflows/deploy/config.yml:ro
       - *secrets

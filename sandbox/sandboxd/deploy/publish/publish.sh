@@ -2,11 +2,11 @@
 # Builds the sandboxd image (image.Dockerfile beside this) and pushes it as $IMAGE:$VERSION.
 # VERSION defaults to the current commit; the worker image pins the version it copies.
 # Runs in the image built from the Dockerfile beside it, with Docker logged in to the registry.
-# TODO: run this from CI on deploy; today it is run by hand.
+# .github/workflows/deploy.yml runs this on every push to main.
 set -eu
 cd "$(dirname "$0")/../.."
 
-IMAGE=${IMAGE:-ghcr.io/qualanwoodard/sandboxd}
+IMAGE=${IMAGE:-ghcr.io/goopei/sandboxd}
 VERSION=${VERSION:-$(git rev-parse --short HEAD)}
 if [ -n "$(git status --porcelain -- .)" ]; then
 	echo "sandboxd has uncommitted changes; commit them so $VERSION names what is built" >&2

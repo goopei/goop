@@ -4,14 +4,14 @@
 # in (sandbox/sandboxd/deploy/publish/publish.sh and sandbox/acpd/deploy/publish/publish.sh print them).
 # VERSION defaults to the current commit.
 # Runs in the image built from the Dockerfile beside it, with Docker logged in to the registry.
-# TODO: run this from CI on deploy; today it is run by hand.
+# .github/workflows/deploy.yml runs this on every push to main.
 set -eu
 # From the repo root: the worker builds with server/api-server/client, sandbox/e2b, sandbox/sandboxd/client and secrets in the repo layout.
 cd "$(dirname "$0")/../../../.."
 
 : "${SANDBOXD_VERSION:?set it to the sandboxd image version to copy in}"
 : "${ACPD_VERSION:?set it to the acpd image version to copy in}"
-IMAGE=${IMAGE:-ghcr.io/qualanwoodard/worker}
+IMAGE=${IMAGE:-ghcr.io/goopei/worker}
 VERSION=${VERSION:-$(git rev-parse --short HEAD)}
 if [ -n "$(git status --porcelain -- server/workflows server/api-server/client sandbox/e2b sandbox/sandboxd/client secrets/*.go secrets/go.mod)" ]; then
 	echo "workflows or a module it uses has uncommitted changes; commit them so $VERSION names what is built" >&2

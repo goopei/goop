@@ -42,6 +42,30 @@ jobs:
           projects=$(.github/affected.sh "$base")
           echo "projects=$(printf '%s' "$projects" | jq -Rsc 'split("\n")')" | tee -a "$GITHUB_OUTPUT"
 
+  # Every image, built from this commit and pushed to ghcr.io/goopei tagged with it. The server
+  # builds nothing: its infra/deploy/deploy.sh waits for these and pulls them.
+  # shortcut: builds all five on every push, with no layer cache; build only what changed, or add
+  # a cache, when this job is what makes a deploy slow.
+  images:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - run: |
+          set -eu
+          # The worker image copies sandboxd and acpd in, so those two go first.
+          export VERSION=$GITHUB_SHA SANDBOXD_VERSION=$GITHUB_SHA ACPD_VERSION=$GITHUB_SHA
+          sandbox/sandboxd/deploy/publish/publish.sh
+          sandbox/acpd/deploy/publish/publish.sh
+          server/workflows/deploy/publish/publish.sh
+          docker buildx build -f server/api-server/deploy/image.Dockerfile -t ghcr.io/goopei/api:$VERSION --push .
+          docker buildx build -f infra/deploy/caddy.Dockerfile -t ghcr.io/goopei/web:$VERSION --push .
+
   terraform:
     needs: affected
     if: contains(fromJSON(needs.affected.outputs.projects), 'lightsail') || contains(fromJSON(needs.affected.outputs.projects), 'cloudflare')
