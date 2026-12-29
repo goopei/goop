@@ -56,6 +56,6 @@ var contract = map[Reader]access{
 
 // What infra/deploy/.env and Terraform's environment hold; nothing in Go reads them.
 var (
-	deployEnv    = []string{"TUNNEL_TOKEN", "POSTGRES_PASSWORD", "SANDBOXD_VERSION", "ACPD_VERSION"}
+	deployEnv    = []string{"TUNNEL_TOKEN", "POSTGRES_PASSWORD"}
 	terraformEnv = []string{"AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "CLOUDFLARE_API_TOKEN", "TF_STATE_BUCKET", "TF_VAR_zone", "TF_VAR_hostname", "TF_VAR_access_emails"}
 )

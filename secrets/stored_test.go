@@ -68,7 +68,8 @@ func TestOtherReadersMatchContract(t *testing.T) {
 		}
 		return names
 	}
-	same(t, "infra/deploy/compose.yml", found(read("../infra/deploy/compose.yml"), `\$\{([A-Z_]+)`), deployEnv, nil)
+	// TAG is no secret: deploy.sh sets it to the commit it deploys.
+	same(t, "infra/deploy/compose.yml", found(read("../infra/deploy/compose.yml"), `\$\{([A-Z_]+)`), deployEnv, []string{"TAG"})
 	same(t, "infra/deploy/.env.example", envNames(read("../infra/deploy/.env.example")), deployEnv, nil)
 
 	same(t, "infra/deploy/deploy.sh", found(read("../infra/deploy/deploy.sh"), `--extract '\["([A-Z_]+)"\]'`), contract[Deploy].required, nil)

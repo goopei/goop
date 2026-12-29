@@ -55,11 +55,10 @@ its commands.
    commit ([secrets](secrets/README.md#encrypted-secrets) lists what each holds). `TUNNEL_TOKEN`
    is `terraform -chdir=infra/cloudflare output -raw tunnel_token`.
 8. **GitHub App.** Add the callback URL `https://<hostname>/api/connect/github/callback`.
-9. **Images.** Publish `sandboxd` and `acpd` (`sandbox/sandboxd/deploy/publish/publish.sh`,
-    `sandbox/acpd/deploy/publish/publish.sh`) and put the versions they print in `production.env`.
-10. **Push**, then on the server clone the repo and run `infra/deploy/deploy.sh` once
-    ([deploy](infra/deploy/README.md)). After that, merging to `main` deploys.
-11. **Check.** The server's address (`terraform -chdir=infra/lightsail output server_ip`) answers
+9. **Push**, wait for the deploy workflow's `images` job, then on the server clone the repo and
+    run `infra/deploy/deploy.sh` once ([deploy](infra/deploy/README.md)). After that, merging to
+    `main` deploys. `GHCR_TOKEN` in `production.json` must be able to read the `goopei` packages.
+10. **Check.** The server's address (`terraform -chdir=infra/lightsail output server_ip`) answers
     nothing on 80 or 443. The hostname shows Cloudflare's login, and after it the app loads and
     `https://<hostname>/api/openapi.json` returns the spec.
 
@@ -70,7 +69,8 @@ its commands.
   no secrets. The ruleset on `main` requires its one `ci` check.
 - **Merging** goes through GitHub's merge queue, which runs the same checks on the pull request
   as it will land.
-- **After a merge**, [deploy.yml](.github/workflows/deploy.yml) deploys the projects changed since the last successful deploy.
+- **After a merge**, [deploy.yml](.github/workflows/deploy.yml) builds every image from the merged commit and pushes it to
+  `ghcr.io/goopei` tagged with that commit, using only the workflow's own token. It also deploys the projects changed since the last successful deploy.
   [.github/projects](.github/projects) lists each project with the paths that deploy it; running the
   workflow by hand deploys them all. Today the projects are `infra/lightsail/` and `infra/cloudflare/`,
   planned and applied in that order. Everything it runs with is in `secrets/encrypted/terraform.env`; GitHub
@@ -78,5 +78,5 @@ its commands.
   which only `main` can use.
 
 The server deploys itself: a timer on it checks `main` every 5 minutes and runs
-`infra/deploy/deploy.sh` when it has moved ([deploy](infra/deploy/README.md)). Still by hand:
-publishing images and E2B templates.
+`infra/deploy/deploy.sh` when it has moved ([deploy](infra/deploy/README.md)), which pulls that
+commit's images; the server builds nothing. Still by hand: publishing E2B templates.

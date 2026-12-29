@@ -2,7 +2,7 @@
 # Runs once, as root, when the server first boots: all it needs to run infra/deploy/compose.yml.
 set -eu
 
-# 2 GB of swap: the images build on the server, and the Go and frontend builds outgrow its 2 GB of memory.
+# 2 GB of swap: room for everything in compose.yml at once on 2 GB of memory.
 fallocate -l 2G /swapfile
 chmod 600 /swapfile
 mkswap /swapfile

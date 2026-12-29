@@ -1,6 +1,6 @@
 # An image holding only the sandboxd binary, for other images to copy it from:
 #
-#   COPY --from=ghcr.io/qualanwoodard/sandboxd:<version> /sandboxd /goop/sandboxd/bin/sandboxd   (as server/workflows/deploy/publish does)
+#   COPY --from=ghcr.io/goopei/sandboxd:<version> /sandboxd /goop/sandboxd/bin/sandboxd   (as server/workflows/deploy/publish does)
 #
 # Built from sandboxd/ by publish.sh.
 # Cross-compiled on the build machine's platform, so building on arm64 needs no emulation.
